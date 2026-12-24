@@ -8,7 +8,7 @@ module.exports = {
     ],
     tripleID: [
         {
-            validator: "isnumber",
+            validator: "isNumeric",
             message: "ID number  must be specified",
         },
     ],

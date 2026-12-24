@@ -1,1 +1,11 @@
+# mongodb-memory-server locates the mongod binary through MONGOMS_DOWNLOAD_DIR.
+# Use the repo-local binary cache when it exists, without overriding an explicit
+# value already provided by the environment.
+if [ -z "${MONGOMS_DOWNLOAD_DIR:-}" ] && [ -z "${MONGOMS_SYSTEM_BINARY:-}" ]; then
+    repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    if [ -d "$repo_root/.mongo-binaries" ]; then
+        export MONGOMS_DOWNLOAD_DIR="$repo_root/.mongo-binaries"
+    fi
+fi
+
 npm test
