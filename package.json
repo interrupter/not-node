@@ -7,6 +7,7 @@
 		"test": "mocha --exit --require mocha-suppress-logs --reporter spec --timeout 12000",
 		"lint": "eslint ./src --fix",
 		"pretest": "eslint ./src",
+		"retire": "retire --severity high",
 		"docs": "jsdoc -c jsdoc.json",
 		"js-watch": "watch 'npm run cover' ./src ./test --interval=5",
 		"watch:build:cover:dev": "npm-run-all --parallel js-watch",

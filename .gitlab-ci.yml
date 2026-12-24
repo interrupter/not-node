@@ -30,6 +30,11 @@ test:
   script:
     - npm run lint
     - npm run test
+    # Аудит известных уязвимостей зависимостей (retire.js). Падает только
+    # при находках high/critical; medium/low печатаются в лог, но не валят
+    # пайплайн (текущие medium/low-находки — это jquery/bootstrap в docs/
+    # зависимостей, не runtime-код).
+    - npm run retire
 
 build:
   stage: build
