@@ -1,7 +1,9 @@
 npm-debug.log*
-package-lock.json
 node_modules/
+.npm-cache-tmp/
+.npm/
 coverage/
 test/log*
 .nyc_output/
 *.log
+.mongo-binaries/

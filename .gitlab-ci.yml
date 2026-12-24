@@ -1,25 +1,36 @@
-cache:
-  paths:
-  - node_modules/
-
 stages:
   - test
   - build
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+# Кэш npm по содержимому lock-файла: инвалидируется только при его изменении.
+# Кэшируется сам кэш npm (а не node_modules), т.к. npm ci удаляет node_modules
+# и переустанавливает дерево из package-lock.json.
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
 
 test:
   stage: test
   variables:
     NODE_ENV: development
   before_script:
-    - npm install
+    - npm ci
   script:
     - npm run lint
     - npm run test
-    
+
 build:
   stage: build
   variables:
     NODE_ENV: development
+  before_script:
+    - npm ci
   script:
     - npm run docs
     - npm run cover
