@@ -20,7 +20,7 @@
 		"not-builder": "bin/not-builder.js"
 	},
 	"engines": {
-		"node": ">14.9"
+		"node": ">=20.19.0"
 	},
 	"repository": {
 		"type": "git",
