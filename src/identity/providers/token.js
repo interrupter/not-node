@@ -50,11 +50,26 @@ module.exports = class IdentityProviderToken {
         return this;
     }
 
+    /**
+     * Извлекает JWT из заголовка Authorization.
+     * Требуется стандартная схема "Bearer <token>" (регистронезависимо);
+     * любые другие схемы (Basic, «сырой» токен без схемы, мусорные значения) отклоняются.
+     */
     static getTokenFromRequest(req) {
         const auth = req.get("Authorization");
         if (auth && auth.length) {
-            const [, token] = auth.split(" ");
-            return token;
+            const parts = auth.split(" ");
+            if (parts.length !== 2) {
+                return null;
+            }
+            const [scheme, token] = parts;
+            if (
+                typeof scheme === "string" &&
+                scheme.toLowerCase() === "bearer" &&
+                token
+            ) {
+                return token;
+            }
         }
         return null;
     }
@@ -79,7 +94,9 @@ module.exports = class IdentityProviderToken {
         try {
             if (this.#token) {
                 const secret = IdentityProviderToken.#getOptions().secret;
-                JWT.verify(this.#token, secret);
+                // Явно фиксируем алгоритм HS256: защита от algorithm confusion
+                // (подмена алгоритма в заголовке JWT, например none/RS256)
+                JWT.verify(this.#token, secret, { algorithms: ["HS256"] });
                 return JWT.decode(this.#token, secret);
             }
             return null;
@@ -93,7 +110,10 @@ module.exports = class IdentityProviderToken {
         try {
             if (this.#token && this.#tokenContent) {
                 const secret = IdentityProviderToken.#getOptions().secret;
-                return JWT.sign(this.#tokenContent, secret);
+                // Алгоритм подписи фиксируется явно (HS256), как и при верификации
+                return JWT.sign(this.#tokenContent, secret, {
+                    algorithm: "HS256",
+                });
             }
             return null;
         } catch (e) {
@@ -181,7 +201,7 @@ module.exports = class IdentityProviderToken {
             payload = this.#composeGuestTokenPayload();
         }
         this.#setTokenExpiration(payload);
-        return JWT.sign(payload, secret);
+        return JWT.sign(payload, secret, { algorithm: "HS256" });
     }
 
     static #setTokenExpiration(payload) {
@@ -325,11 +345,29 @@ module.exports = class IdentityProviderToken {
         return some instanceof Request;
     }
 
+    /**
+     * Проверяет, что `some` похож на реальный токен-контент, а не на любой объект
+     * с нужными ключами: role — непустая строка или массив, active — булево значение,
+     * _id — false (гостевой токен), строка или объект (ObjectId).
+     */
     static sourceIsTokenContent(some) {
-        return (
-            typeof some === "object" &&
-            notCommon.objHas(some, TOKEN_OBJECT_REQUIRED_PROPERTIES)
-        );
+        if (
+            typeof some !== "object" ||
+            some === null ||
+            Array.isArray(some) ||
+            !notCommon.objHas(some, TOKEN_OBJECT_REQUIRED_PROPERTIES)
+        ) {
+            return false;
+        }
+        const { _id, role, active } = some;
+        const idIsValid =
+            _id === false ||
+            typeof _id === "string" ||
+            (typeof _id === "object" && _id !== null);
+        const roleIsValid =
+            (typeof role === "string" && role.length > 0) ||
+            (Array.isArray(role) && role.length > 0);
+        return idIsValid && roleIsValid && typeof active === "boolean";
     }
 
     static copyTokenContent(obj) {

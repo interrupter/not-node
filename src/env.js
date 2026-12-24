@@ -1,5 +1,11 @@
 const { objHas } = require("./common");
 
+/**
+ * Ключи, значения которых являются секретами и не должны попадать в логи
+ */
+const SECRET_KEY_PATTERN =
+    /secret|password|passwd|token|credential|private|auth/i;
+
 const ENVS = {
     process: process.env.NODE_ENV || "development",
 };
@@ -54,7 +60,11 @@ module.exports = class notEnv {
      */
     static set(key, val) {
         if (notEnv.LOG_STRING_ASSIGNMENTS && typeof val === "string") {
-            console.log("ENV SET ", key, " = ", val);
+            const masked =
+                typeof key === "string" && SECRET_KEY_PATTERN.test(key)
+                    ? "[hidden]"
+                    : val;
+            console.log("ENV SET ", key, " = ", masked);
         }
         ENVS[key] = val;
         return notEnv;
