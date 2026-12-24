@@ -5,7 +5,7 @@ const fs = require("fs"),
     os = require("os"),
     fse = require("fs-extra"),
     { rimraf } = require("rimraf"),
-    git = require("simple-git"),
+    git = require("simple-git").simpleGit,
     ejs = require("ejs"),
     path = require("path"),
     nconf = require("nconf"),
@@ -24,7 +24,6 @@ module.exports.cloneRepo = function (repo, dir) {
     return new Promise((resolve, reject) => {
         Log.log("Cloning ", repo.url, " into ", dir);
         git()
-            .silent(false)
             .clone(repo.url, dir, ["--depth", 1])
             .exec((err) => {
                 if (err) {
