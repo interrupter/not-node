@@ -4,7 +4,7 @@
 	"description": "node complimentary part for client side notFramework.",
 	"main": "index.js",
 	"scripts": {
-		"test": "mocha --exit --require mocha-suppress-logs --reporter spec  --timeout 12000",
+		"test": "mocha --exit --require mocha-suppress-logs --reporter spec --timeout 12000",
 		"lint": "eslint ./src --fix",
 		"pretest": "eslint ./src",
 		"docs": "jsdoc -c jsdoc.json",
@@ -105,10 +105,11 @@
 			"src/**/**/**.js"
 		],
 		"exclude": [
-			"tests/**/**/**/**.js"
+			"test/**"
 		],
 		"reporter": [
-			"html"
+			"html",
+			"text-summary"
 		],
 		"check-coverage": false,
 		"per-file": true,

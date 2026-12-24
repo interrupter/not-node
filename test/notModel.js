@@ -41,11 +41,10 @@ describe("notModel", function () {
         mongoose,
     });
 
-    /*require("./model/utils")({
-        expect,
+    require("./model/utils")({
         mongod,
         mongoose,
-    });*/
+    });
 
     after(async () => {
         await mongoose.disconnect();
