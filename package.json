@@ -20,6 +20,12 @@
 		"not-cli": "bin/not-cli.mjs",
 		"not-builder": "bin/not-builder.js"
 	},
+	"files": [
+		"bin",
+		"src",
+		"tmpl",
+		"index.js"
+	],
 	"engines": {
 		"node": ">=20.19.0"
 	},
