@@ -56,6 +56,8 @@ module.exports.Application = null;
 module.exports.Bootstrap = require("./src/bootstrap");
 /** Application generic helpers */
 module.exports.Generic = require("./src/generic/index.js");
+/** Logic infrastructure: proxy-based logic with before/after action pipes */
+module.exports.Logic = require("./src/logic/index.js");
 
 /** Application stylers */
 //for page's meta information
